@@ -70,8 +70,13 @@ Os modelos superiores da série 600 incorporam módulo WiFi 802.11 b/g/n para in
 
 ### 1.4 Fotos e Ilustrações
 
-<!-- Inserir fotos do produto e imagem de teardown (iFixit Roomba 630) -->
-<!-- Referência: https://www.ifixit.com/Teardown/iRobot+Roomba+630+Teardown/8438 -->
+**Vista superior — iRobot Roomba (série 700, design idêntico à série 600):**
+
+![iRobot Roomba vista superior](images/roomba600_vista_superior.jpg)
+
+> Fonte: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:IRobot-Roomba-Top-view-01.jpg) — Licença Creative Commons CC BY-SA 3.0
+
+Para teardown detalhado com fotos internas dos componentes, consultar: [iFixit — iRobot Roomba 630 Teardown](https://www.ifixit.com/Teardown/iRobot+Roomba+630+Teardown/8438)
 
 ---
 
