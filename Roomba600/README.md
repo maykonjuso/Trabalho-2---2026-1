@@ -149,7 +149,19 @@ O circuito embarcado monitora tensão e temperatura da bateria, controla a corre
 
 ### 3.1 Descrição Conceitual
 
-<!-- Descrever como as funcionalidades do Roomba poderiam ser implementadas com ESP32 + ESP-IDF -->
+Uma versão simplificada das funcionalidades do Roomba 600 poderia ser implementada com uma ESP32 executando firmware baseado em ESP-IDF. A ESP32 atuaria como unidade central de controle, fazendo a leitura dos sensores, executando a lógica de navegação, controlando os motores por PWM e transmitindo dados de estado por WiFi para monitoramento remoto.
+
+Os sensores infravermelhos de queda (*cliff*) e de parede poderiam ser implementados com sensores analógicos como o GP2Y0A21, conectados às entradas ADC da ESP32. Para a detecção de borda, também poderia ser utilizado um sensor reflexivo de menor alcance, como o TCRT5000, posicionado na parte inferior do robô. O firmware faria a leitura periódica desses sensores e compararia os valores com limiares calibrados para identificar parede próxima, ausência de piso ou mudança brusca de distância.
+
+A detecção de colisão frontal poderia ser feita com chaves mecânicas ligadas a GPIOs da ESP32, usando resistores de *pull-up* ou *pull-down*. No ESP-IDF, esses sinais poderiam ser tratados por interrupções ou leitura periódica, com filtragem por *debounce* para evitar múltiplas detecções causadas pela vibração mecânica do contato.
+
+A odometria seria estimada por encoders incrementais instalados nas rodas. Os pulsos dos encoders poderiam ser lidos por GPIOs com interrupção ou pelo periférico PCNT (*Pulse Counter*) da ESP32. Com a contagem de pulsos das rodas esquerda e direita, o firmware poderia estimar deslocamento, velocidade e rotação do robô por meio do modelo cinemático diferencial.
+
+O acionamento dos motores de tração e dos motores auxiliares de limpeza poderia ser feito com um driver L298N ou TB6612. A ESP32 geraria sinais PWM pelo periférico LEDC ou MCPWM para controlar a velocidade, enquanto GPIOs digitais definiriam o sentido de rotação. O TB6612 é mais adequado para uma versão alimentada por bateria, pois possui maior eficiência e menor queda de tensão que o L298N.
+
+A detecção da base de recarga poderia ser aproximada com um receptor infravermelho TSOP, capaz de identificar sinais modulados emitidos pelo *dock*. A ESP32 poderia usar GPIO ou o periférico RMT para medir o sinal recebido e determinar a direção aproximada da base durante uma rotina de retorno.
+
+Para conectividade, o WiFi nativo da ESP32 permitiria enviar telemetria do robô, como nível de bateria, estado dos sensores, velocidade dos motores e modo de operação. Essa comunicação poderia ser implementada com HTTP, WebSocket ou MQTT, permitindo um painel remoto simples para acompanhamento e comandos básicos.
 
 **Componentes propostos:**
 
@@ -165,6 +177,8 @@ O circuito embarcado monitora tensão e temperatura da bateria, controla a corre
 | Conectividade | Serial OI (UART) | WiFi / BLE nativo ESP32 |
 
 ### 3.2 Diagrama de Blocos
+
+O diagrama de blocos abaixo representa a arquitetura conceitual proposta para a reprodução simplificada do sistema com ESP32.
 
 ```mermaid
 graph TD
@@ -201,7 +215,13 @@ graph TD
 
 ### 3.3 Limitações e Desafios Esperados
 
-<!-- Listar limitações: algoritmo de cobertura proprietário, acúmulo de erro em odometria, integração mecânica, ausência de sensor de sujeira equivalente direto -->
+- O algoritmo de cobertura precisaria ser implementado do zero. O Roomba 600 utiliza uma estratégia proprietária de navegação reativa, e a reprodução com ESP32 exigiria desenvolver a lógica de desvio de obstáculos, retorno à área não coberta e decisão de encerramento da limpeza.
+- A integração mecânica está fora do escopo do estudo. A montagem real exigiria projeto de chassi, posicionamento dos sensores, fixação dos motores, rodas, escovas, reservatório de poeira e distribuição adequada de peso.
+- Não há um sensor de sujeira equivalente direto na proposta. O Roomba original possui sensores dedicados para detecção de sujeira, enquanto a reprodução com ESP32 dependeria apenas de tempo de limpeza, padrões de movimento ou sensores adicionais.
+- Sensores como o GP2Y0A21 exigem calibração e podem sofrer interferência de cor, refletividade e iluminação do ambiente. Para detecção de queda, sensores reflexivos de curto alcance podem ser mais adequados que sensores de distância lateral.
+- O driver L298N é simples e comum em protótipos, mas apresenta baixa eficiência e queda de tensão significativa. Para operação com bateria, o TB6612 tende a ser uma opção mais eficiente.
+- O sistema de recarga automática não seria totalmente reproduzido apenas com o receptor TSOP. Seriam necessários circuito de carga, contatos mecânicos, proteção da bateria e controle seguro do processo de acoplamento ao *dock*.
+- A reprodução das funções de limpeza é limitada. Motores de escova e ventilador podem ser acionados pela ESP32, mas a eficiência de sucção, filtragem e coleta de poeira depende fortemente do projeto mecânico e aerodinâmico.
 
 ---
 
