@@ -149,7 +149,19 @@ O circuito embarcado monitora tensão e temperatura da bateria, controla a corre
 
 ### 3.1 Descrição Conceitual
 
-<!-- Descrever como as funcionalidades do Roomba poderiam ser implementadas com ESP32 + ESP-IDF -->
+Uma versão simplificada das funcionalidades do Roomba 600 poderia ser implementada com uma ESP32 executando firmware baseado em ESP-IDF. A ESP32 atuaria como unidade central de controle, fazendo a leitura dos sensores, executando a lógica de navegação, controlando os motores por PWM e transmitindo dados de estado por WiFi para monitoramento remoto.
+
+Os sensores infravermelhos de queda (*cliff*) e de parede poderiam ser implementados com sensores analógicos como o GP2Y0A21, conectados às entradas ADC da ESP32. Para a detecção de borda, também poderia ser utilizado um sensor reflexivo de menor alcance, como o TCRT5000, posicionado na parte inferior do robô. O firmware faria a leitura periódica desses sensores e compararia os valores com limiares calibrados para identificar parede próxima, ausência de piso ou mudança brusca de distância.
+
+A detecção de colisão frontal poderia ser feita com chaves mecânicas ligadas a GPIOs da ESP32, usando resistores de *pull-up* ou *pull-down*. No ESP-IDF, esses sinais poderiam ser tratados por interrupções ou leitura periódica, com filtragem por *debounce* para evitar múltiplas detecções causadas pela vibração mecânica do contato.
+
+A odometria seria estimada por encoders incrementais instalados nas rodas. Os pulsos dos encoders poderiam ser lidos por GPIOs com interrupção ou pelo periférico PCNT (*Pulse Counter*) da ESP32. Com a contagem de pulsos das rodas esquerda e direita, o firmware poderia estimar deslocamento, velocidade e rotação do robô por meio do modelo cinemático diferencial.
+
+O acionamento dos motores de tração e dos motores auxiliares de limpeza poderia ser feito com um driver L298N ou TB6612. A ESP32 geraria sinais PWM pelo periférico LEDC ou MCPWM para controlar a velocidade, enquanto GPIOs digitais definiriam o sentido de rotação. O TB6612 é mais adequado para uma versão alimentada por bateria, pois possui maior eficiência e menor queda de tensão que o L298N.
+
+A detecção da base de recarga poderia ser aproximada com um receptor infravermelho TSOP, capaz de identificar sinais modulados emitidos pelo *dock*. A ESP32 poderia usar GPIO ou o periférico RMT para medir o sinal recebido e determinar a direção aproximada da base durante uma rotina de retorno.
+
+Para conectividade, o WiFi nativo da ESP32 permitiria enviar telemetria do robô, como nível de bateria, estado dos sensores, velocidade dos motores e modo de operação. Essa comunicação poderia ser implementada com HTTP, WebSocket ou MQTT, permitindo um painel remoto simples para acompanhamento e comandos básicos.
 
 **Componentes propostos:**
 
@@ -165,6 +177,8 @@ O circuito embarcado monitora tensão e temperatura da bateria, controla a corre
 | Conectividade | Serial OI (UART) | WiFi / BLE nativo ESP32 |
 
 ### 3.2 Diagrama de Blocos
+
+O diagrama de blocos abaixo representa a arquitetura conceitual proposta para a reprodução simplificada do sistema com ESP32.
 
 ```mermaid
 graph TD
@@ -201,7 +215,13 @@ graph TD
 
 ### 3.3 Limitações e Desafios Esperados
 
-<!-- Listar limitações: algoritmo de cobertura proprietário, acúmulo de erro em odometria, integração mecânica, ausência de sensor de sujeira equivalente direto -->
+- O algoritmo de cobertura precisaria ser implementado do zero. O Roomba 600 utiliza uma estratégia proprietária de navegação reativa, e a reprodução com ESP32 exigiria desenvolver a lógica de desvio de obstáculos, retorno à área não coberta e decisão de encerramento da limpeza.
+- A integração mecânica está fora do escopo do estudo. A montagem real exigiria projeto de chassi, posicionamento dos sensores, fixação dos motores, rodas, escovas, reservatório de poeira e distribuição adequada de peso.
+- Não há um sensor de sujeira equivalente direto na proposta. O Roomba original possui sensores dedicados para detecção de sujeira, enquanto a reprodução com ESP32 dependeria apenas de tempo de limpeza, padrões de movimento ou sensores adicionais.
+- Sensores como o GP2Y0A21 exigem calibração e podem sofrer interferência de cor, refletividade e iluminação do ambiente. Para detecção de queda, sensores reflexivos de curto alcance podem ser mais adequados que sensores de distância lateral.
+- O driver L298N é simples e comum em protótipos, mas apresenta baixa eficiência e queda de tensão significativa. Para operação com bateria, o TB6612 tende a ser uma opção mais eficiente.
+- O sistema de recarga automática não seria totalmente reproduzido apenas com o receptor TSOP. Seriam necessários circuito de carga, contatos mecânicos, proteção da bateria e controle seguro do processo de acoplamento ao *dock*.
+- A reprodução das funções de limpeza é limitada. Motores de escova e ventilador podem ser acionados pela ESP32, mas a eficiência de sucção, filtragem e coleta de poeira depende fortemente do projeto mecânico e aerodinâmico.
 
 ---
 
@@ -308,15 +328,19 @@ graph TD
 
 ## 5. Comparativo com Produtos Similares
 
+Os valores de autonomia representam tempos nominais aproximados informados em manuais, páginas técnicas ou análises dos produtos. Na prática, a autonomia varia conforme tipo de piso, estado da bateria, modo de limpeza e nível de sujeira.
+
 | Característica | Roomba 614 (2017) | Roomba 400 (2004) | Roomba 980 (2015) | Neato Botvac D3 (2016) | Ecovacs Deebot N79 (2017) | Xiaomi Mi Robot (2016) |
 |----------------|:-----------------:|:-----------------:|:-----------------:|:---------------------:|:------------------------:|:---------------------:|
-| Navegação | Aleatória + Sensores | Aleatória | iAdapt 2.0 (câmera) | Laser SLAM | Aleatória | Laser SLAM |
-| Sensor principal | IR cliff + bump | IR cliff + bump | Câmera + IR | LIDAR 360° | IR | LIDAR 360° |
-| Conectividade | WiFi | Nenhuma | WiFi | WiFi | WiFi | WiFi |
-| App mobile | Sim | Não | Sim | Sim | Sim | Sim |
-| Mapeamento | Não | Não | Sim | Sim | Não | Sim |
-| Autonomia (min) | ~60 | ~45 | ~120 | ~90 | ~100 | ~150 |
-| Preço lançamento (USD) | ~$270 | ~$200 | ~$900 | ~$400 | ~$150 | ~$300 |
+| Categoria | Linha básica Roomba 600 | Geração Discovery/400 | Linha premium Roomba 900 | Robô conectado com laser | Robô conectado de baixo custo | Robô com mapeamento laser |
+| Navegação | iAdapt 1.0 reativa | Reativa/aleatória | iAdapt 2.0 com vSLAM | LaserSmart / SLAM | Smart Motion reativa | LDS + SLAM |
+| Sensores principais | Bump, cliff IR e Dirt Detect | Bump, cliff IR e Virtual Wall IR | Câmera, cliff IR, bump e sensor óptico de piso | Laser, bump e cliff | Anti-colisão IR e anti-queda | Laser LDS, ultrassom, acelerômetro e giroscópio |
+| Conectividade | Não possui WiFi | Não possui | WiFi | WiFi | WiFi | WiFi |
+| App mobile | Não | Não | Sim, iRobot HOME | Sim, Neato App | Sim, ECOVACS App | Sim, Mi Home |
+| Mapeamento | Não | Não | Sim, mapa interno/relatório de limpeza | Sim, mapa de limpeza | Não | Sim |
+| Retorno automático à base | Sim | Sim, nos modelos Discovery com Home Base | Sim, com recarga e retomada | Sim | Sim | Sim |
+| Autonomia nominal | Até ~90 min | ~90 min | Até ~120 min | 60 min | Até ~100 min | 150 min |
+| Fonte | [[9]](#ref9) | [[10]](#ref10) | [[11]](#ref11) | [[12]](#ref12) | [[13]](#ref13) | [[14]](#ref14) |
 
 ---
 
@@ -338,6 +362,18 @@ graph TD
 
 [8] `<completar com artigos 3-8>`
 
+<a name="ref9"></a>[9] iRobot Corporation. *Roomba 600 Series Owner's Guide / iRobot Roomba 600 specifications*. Disponível em: https://www.manua.ls/irobot/roomba-600/manual
+
+<a name="ref10"></a>[10] iRobot Corporation. *Roomba Discovery/400 Series Owner's Manual / iRobot Roomba 400 specifications*. Disponível em: https://www.manua.ls/irobot/roomba-400/manual
+
+<a name="ref11"></a>[11] iRobot Corporation. *Roomba 900 Series Owner's Guide / iRobot Roomba 980 specifications*. Disponível em: https://www.manua.ls/irobot/roomba-980/manual
+
+<a name="ref12"></a>[12] Neato Robotics. *Botvac D3 Connected User Manual / specifications*. Disponível em: https://www.manua.ls/neato-robotics/botvac-d3-connected/manual
+
+<a name="ref13"></a>[13] ECOVACS. *DEEBOT N79S User Manual and specifications*, utilizado como referência técnica para a família N79/N79S. Disponível em: https://www.manua.ls/ecovacs/deebot-n79s/manual
+
+<a name="ref14"></a>[14] Xiaomi. *Mi Robot Vacuum User Manual / specifications*. Disponível em: https://www.manua.ls/xiaomi/mi-robot-vacuum/manual
+
 ---
 
 ## Histórico de Versões
@@ -345,3 +381,4 @@ graph TD
 | Versão | Data | Autor | Descrição |
 |--------|------|-------|-----------|
 | 1.0 | 17/06/2026 | Maykon Soares | Seções 1 e 2 completas, artigos 1 e 2 com dados e links, diagramas Mermaid, tabela de componentes e referências iniciais |
+| 1.1 | 19/06/2026 | Millena Queiroz | Seções 3 e 5 completas, com dados e links, diagramas Mermaid, tabela de componentes e referências |
