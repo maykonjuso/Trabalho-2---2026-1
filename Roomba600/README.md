@@ -328,15 +328,19 @@ graph TD
 
 ## 5. Comparativo com Produtos Similares
 
+Os valores de autonomia representam tempos nominais aproximados informados em manuais, páginas técnicas ou análises dos produtos. Na prática, a autonomia varia conforme tipo de piso, estado da bateria, modo de limpeza e nível de sujeira.
+
 | Característica | Roomba 614 (2017) | Roomba 400 (2004) | Roomba 980 (2015) | Neato Botvac D3 (2016) | Ecovacs Deebot N79 (2017) | Xiaomi Mi Robot (2016) |
 |----------------|:-----------------:|:-----------------:|:-----------------:|:---------------------:|:------------------------:|:---------------------:|
-| Navegação | Aleatória + Sensores | Aleatória | iAdapt 2.0 (câmera) | Laser SLAM | Aleatória | Laser SLAM |
-| Sensor principal | IR cliff + bump | IR cliff + bump | Câmera + IR | LIDAR 360° | IR | LIDAR 360° |
-| Conectividade | WiFi | Nenhuma | WiFi | WiFi | WiFi | WiFi |
-| App mobile | Sim | Não | Sim | Sim | Sim | Sim |
-| Mapeamento | Não | Não | Sim | Sim | Não | Sim |
-| Autonomia (min) | ~60 | ~45 | ~120 | ~90 | ~100 | ~150 |
-| Preço lançamento (USD) | ~$270 | ~$200 | ~$900 | ~$400 | ~$150 | ~$300 |
+| Categoria | Linha básica Roomba 600 | Geração Discovery/400 | Linha premium Roomba 900 | Robô conectado com laser | Robô conectado de baixo custo | Robô com mapeamento laser |
+| Navegação | iAdapt 1.0 reativa | Reativa/aleatória | iAdapt 2.0 com vSLAM | LaserSmart / SLAM | Smart Motion reativa | LDS + SLAM |
+| Sensores principais | Bump, cliff IR e Dirt Detect | Bump, cliff IR e Virtual Wall IR | Câmera, cliff IR, bump e sensor óptico de piso | Laser, bump e cliff | Anti-colisão IR e anti-queda | Laser LDS, ultrassom, acelerômetro e giroscópio |
+| Conectividade | Não possui WiFi | Não possui | WiFi | WiFi | WiFi | WiFi |
+| App mobile | Não | Não | Sim, iRobot HOME | Sim, Neato App | Sim, ECOVACS App | Sim, Mi Home |
+| Mapeamento | Não | Não | Sim, mapa interno/relatório de limpeza | Sim, mapa de limpeza | Não | Sim |
+| Retorno automático à base | Sim | Sim, nos modelos Discovery com Home Base | Sim, com recarga e retomada | Sim | Sim | Sim |
+| Autonomia nominal | Até ~90 min | ~90 min | Até ~120 min | 60 min | Até ~100 min | 150 min |
+| Fonte | [[9]](#ref9) | [[10]](#ref10) | [[11]](#ref11) | [[12]](#ref12) | [[13]](#ref13) | [[14]](#ref14) |
 
 ---
 
@@ -358,6 +362,18 @@ graph TD
 
 [8] `<completar com artigos 3-8>`
 
+<a name="ref9"></a>[9] iRobot Corporation. *Roomba 600 Series Owner's Guide / iRobot Roomba 600 specifications*. Disponível em: https://www.manua.ls/irobot/roomba-600/manual
+
+<a name="ref10"></a>[10] iRobot Corporation. *Roomba Discovery/400 Series Owner's Manual / iRobot Roomba 400 specifications*. Disponível em: https://www.manua.ls/irobot/roomba-400/manual
+
+<a name="ref11"></a>[11] iRobot Corporation. *Roomba 900 Series Owner's Guide / iRobot Roomba 980 specifications*. Disponível em: https://www.manua.ls/irobot/roomba-980/manual
+
+<a name="ref12"></a>[12] Neato Robotics. *Botvac D3 Connected User Manual / specifications*. Disponível em: https://www.manua.ls/neato-robotics/botvac-d3-connected/manual
+
+<a name="ref13"></a>[13] ECOVACS. *DEEBOT N79S User Manual and specifications*, utilizado como referência técnica para a família N79/N79S. Disponível em: https://www.manua.ls/ecovacs/deebot-n79s/manual
+
+<a name="ref14"></a>[14] Xiaomi. *Mi Robot Vacuum User Manual / specifications*. Disponível em: https://www.manua.ls/xiaomi/mi-robot-vacuum/manual
+
 ---
 
 ## Histórico de Versões
@@ -365,3 +381,4 @@ graph TD
 | Versão | Data | Autor | Descrição |
 |--------|------|-------|-----------|
 | 1.0 | 17/06/2026 | Maykon Soares | Seções 1 e 2 completas, artigos 1 e 2 com dados e links, diagramas Mermaid, tabela de componentes e referências iniciais |
+| 1.1 | 19/06/2026 | Millena Queiroz | Seções 3 e 5 completas, com dados e links, diagramas Mermaid, tabela de componentes e referências |
