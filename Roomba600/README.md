@@ -149,68 +149,76 @@ O circuito embarcado monitora tensão e temperatura da bateria, controla a corre
 
 ### 3.1 Descrição Conceitual
 
-Uma versão simplificada das funcionalidades do Roomba 600 poderia ser implementada com uma ESP32 executando firmware baseado em ESP-IDF. A ESP32 atuaria como unidade central de controle, fazendo a leitura dos sensores, executando a lógica de navegação, controlando os motores por PWM e transmitindo dados de estado por WiFi para monitoramento remoto.
+Uma versão simplificada das funcionalidades do Roomba 600 poderia ser implementada com uma ESP32 executando firmware baseado em ESP-IDF. A ESP32 atuaria como unidade central de controle, lendo os sensores, tomando decisões simples e controlando os motores.
 
-Os sensores infravermelhos de queda (*cliff*) e de parede poderiam ser implementados com sensores analógicos como o GP2Y0A21, conectados às entradas ADC da ESP32. Para a detecção de borda, também poderia ser utilizado um sensor reflexivo de menor alcance, como o TCRT5000, posicionado na parte inferior do robô. O firmware faria a leitura periódica desses sensores e compararia os valores com limiares calibrados para identificar parede próxima, ausência de piso ou mudança brusca de distância.
+Em uma primeira versão, o robô precisaria apenas conseguir andar para frente, desviar quando batesse em algum obstáculo e evitar cair em bordas ou escadas. Em vez de tentar reproduzir todos os recursos do Roomba original, a proposta foca no comportamento mais básico de navegação.
 
-A detecção de colisão frontal poderia ser feita com chaves mecânicas ligadas a GPIOs da ESP32, usando resistores de *pull-up* ou *pull-down*. No ESP-IDF, esses sinais poderiam ser tratados por interrupções ou leitura periódica, com filtragem por *debounce* para evitar múltiplas detecções causadas pela vibração mecânica do contato.
+O início da limpeza poderia ser feito por um botão físico de *start/stop* ligado a uma GPIO da ESP32. Essa ideia é compatível com o comportamento geral do Roomba original, que possui botão de limpeza e comandos de início de ciclo no Open Interface. Ao apertar o botão, a ESP32 iniciaria um ciclo simples de limpeza. Durante esse ciclo, o robô andaria para frente e reagiria aos sensores de colisão e de borda. Se o botão fosse pressionado novamente, o ciclo seria interrompido e os motores seriam desligados.
 
-A odometria seria estimada por encoders incrementais instalados nas rodas. Os pulsos dos encoders poderiam ser lidos por GPIOs com interrupção ou pelo periférico PCNT (*Pulse Counter*) da ESP32. Com a contagem de pulsos das rodas esquerda e direita, o firmware poderia estimar deslocamento, velocidade e rotação do robô por meio do modelo cinemático diferencial.
+Além disso, o firmware poderia definir um tempo fixo de limpeza, como 5 ou 10 minutos. Quando esse tempo acabasse, a própria ESP32 encerraria o ciclo automaticamente. Isso deixaria o protótipo mais fácil de demonstrar e daria ao sistema um comportamento mais próximo de um produto real, mesmo sem usar mapeamento ou retorno automático à base.
 
-O acionamento dos motores de tração e dos motores auxiliares de limpeza poderia ser feito com um driver L298N ou TB6612. A ESP32 geraria sinais PWM pelo periférico LEDC ou MCPWM para controlar a velocidade, enquanto GPIOs digitais definiriam o sentido de rotação. O TB6612 é mais adequado para uma versão alimentada por bateria, pois possui maior eficiência e menor queda de tensão que o L298N.
+Para detectar bordas (*cliff*), uma solução simples seria usar sensores reflexivos de curto alcance, como o TCRT5000, posicionados na parte inferior do robô. Esses sensores permitiriam perceber a ausência de piso ou mudanças bruscas de superfície, ajudando a evitar quedas.
 
-A detecção da base de recarga poderia ser aproximada com um receptor infravermelho TSOP, capaz de identificar sinais modulados emitidos pelo *dock*. A ESP32 poderia usar GPIO ou o periférico RMT para medir o sinal recebido e determinar a direção aproximada da base durante uma rotina de retorno.
+Para detectar colisões frontais, poderiam ser usadas chaves mecânicas ligadas às GPIOs da ESP32. Quando o robô tocasse em um obstáculo, a ESP32 receberia esse sinal e poderia mandar o sistema parar, recuar e girar antes de seguir em outra direção.
 
-Para conectividade, o WiFi nativo da ESP32 permitiria enviar telemetria do robô, como nível de bateria, estado dos sensores, velocidade dos motores e modo de operação. Essa comunicação poderia ser implementada com HTTP, WebSocket ou MQTT, permitindo um painel remoto simples para acompanhamento e comandos básicos.
+O acionamento dos motores de tração poderia ser feito com um driver L298N ou TB6612. A ESP32 geraria sinais PWM para controlar a velocidade e sinais digitais para definir o sentido de rotação de cada roda. O TB6612 é mais eficiente, enquanto o L298N é bastante comum em protótipos.
+
+Para alimentar o sistema, seria necessário um conjunto simples de bateria e regulação de tensão. A bateria forneceria energia aos motores e ao driver, enquanto a ESP32 precisaria receber uma tensão adequada por meio de regulador ou conversor DC-DC. Mesmo em um protótipo simples, esse bloco de alimentação é importante para integrar corretamente controle, sensores e acionamento.
+
+Com esses componentes, a navegação seria reativa. Ou seja, o robô não montaria mapa do ambiente nem saberia exatamente onde já passou. Ele apenas andaria para frente e mudaria de direção quando detectasse uma colisão ou uma borda, repetindo esse comportamento ao longo da limpeza.
+
+**Versão mínima viável sugerida para protótipo acadêmico:**
+
+- ESP32 como controlador central
+- 1 botão físico de start/stop
+- bateria e regulador de tensão para alimentação do sistema
+- 2 motores DC de tração com driver TB6612 ou L298N
+- 1 ou 2 chaves mecânicas de colisão frontal
+- 2 a 4 sensores TCRT5000 voltados para o piso para detectar borda
+- tempo fixo de limpeza definido em firmware
+- navegação reativa básica: andar, bater, recuar, girar e continuar
+
+Nessa versão mínima, encoders, sensor lateral de parede, receptor de *dock* e dashboard por WiFi podem ser omitidos sem comprometer a demonstração do conceito central.
 
 **Componentes propostos:**
 
-| Funcionalidade Original | Componente Original | Equivalente ESP32 |
-|------------------------|--------------------|--------------------|
-| Detecção de queda/borda | Sensor IR cliff x4 | GP2Y0A21 / TCRT5000 |
-| Detecção de colisão | Bump sensor x2 | Chave mecânica + GPIO |
-| Odometria | Encoders de roda | Encoder incremental |
-| Detecção de parede | Sensor IR lateral | GP2Y0A21 |
-| Locomoção | Motor DC + redutor | Motor DC + L298N / TB6612 |
-| Limpeza | Motor escova + ventilador | Motor DC |
-| Base de recarga | Receptor IR dock | Receptor TSOP |
-| Conectividade | Serial OI (UART) | WiFi / BLE nativo ESP32 |
+Os preços abaixo são estimativas aproximadas para componentes de prototipagem no mercado brasileiro e podem variar conforme loja, marca e quantidade comprada.
+
+| Funcionalidade Original | Componente Original | Equivalente ESP32 | Observações | Preço aproximado |
+|------------------------|--------------------|--------------------|-------------|------------------|
+| Controle de início/parada | Botão CLEAN | Botão tátil ou push button + GPIO | Inicia e interrompe o ciclo de limpeza | R$ 2 a R$ 8 |
+| Alimentação | Bateria + circuito de energia | Bateria recarregável + regulador DC-DC | Necessário para alimentar ESP32 e motores com segurança | R$ 35 a R$ 90 |
+| Detecção de queda/borda | Sensor IR cliff x4 | TCRT5000 | Solução simples para detectar borda | R$ 4 a R$ 12 por sensor |
+| Detecção de colisão | Bump sensor x2 | Chave mecânica + GPIO | Baixo custo e implementação simples | R$ 3 a R$ 8 por chave |
+| Locomoção | Motor DC + redutor | Motor DC + TB6612 / L298N | TB6612 é mais eficiente; L298N é mais comum em protótipos | TB6612: R$ 18 a R$ 35; L298N: R$ 15 a R$ 30 |
+| Controle embarcado | Processador ARM | ESP32 DevKit | Controla sensores, lógica e motores | R$ 38 a R$ 50 |
 
 ### 3.2 Diagrama de Blocos
 
-O diagrama de blocos abaixo representa a arquitetura conceitual proposta para a reprodução simplificada do sistema com ESP32.
+O diagrama de blocos abaixo representa a arquitetura mínima proposta para a reprodução simplificada do sistema com ESP32.
 
 ```mermaid
 graph TD
-    SENS_CLIFF["Cliff IR x4"]
-    SENS_BUMP["Bump x2"]
-    SENS_WALL["IR Parede"]
-    SENS_ENC["Encoders x2"]
-    SENS_DOCK["Receptor IR Dock"]
+    SENS_CLIFF["Sensores de borda\nTCRT5000"]
+    SENS_BUMP["Sensores de colisão\nBump / chaves mecânicas"]
+    BTN["Botão\nStart / Stop"]
+    PWR["Bateria +\nRegulador"]
 
     ESP32["ESP32\nESP-IDF"]
-
-    WIFI["WiFi / BLE"]
-    DASH["Dashboard\nMonitoramento Remoto"]
 
     DRV["Motor Driver\nL298N / TB6612"]
     ML["Motor\nEsquerdo"]
     MR["Motor\nDireito"]
-    MB["Motor\nEscova"]
 
     SENS_CLIFF --> ESP32
     SENS_BUMP --> ESP32
-    SENS_WALL --> ESP32
-    SENS_ENC --> ESP32
-    SENS_DOCK --> ESP32
-
-    ESP32 --> WIFI
-    WIFI --> DASH
+    BTN --> ESP32
+    PWR --> ESP32
+    PWR --> DRV
 
     ESP32 --> DRV
     DRV --> ML
     DRV --> MR
-    DRV --> MB
 ```
 
 ### 3.3 Limitações e Desafios Esperados
@@ -218,10 +226,10 @@ graph TD
 - O algoritmo de cobertura precisaria ser implementado do zero. O Roomba 600 utiliza uma estratégia proprietária de navegação reativa, e a reprodução com ESP32 exigiria desenvolver a lógica de desvio de obstáculos, retorno à área não coberta e decisão de encerramento da limpeza.
 - A integração mecânica está fora do escopo do estudo. A montagem real exigiria projeto de chassi, posicionamento dos sensores, fixação dos motores, rodas, escovas, reservatório de poeira e distribuição adequada de peso.
 - Não há um sensor de sujeira equivalente direto na proposta. O Roomba original possui sensores dedicados para detecção de sujeira, enquanto a reprodução com ESP32 dependeria apenas de tempo de limpeza, padrões de movimento ou sensores adicionais.
-- Sensores como o GP2Y0A21 exigem calibração e podem sofrer interferência de cor, refletividade e iluminação do ambiente. Para detecção de queda, sensores reflexivos de curto alcance podem ser mais adequados que sensores de distância lateral.
+- A versão mínima proposta também não inclui sensores de *wheel drop* ou sensor lateral de parede, presentes no produto original, então a percepção do ambiente fica mais limitada.
+- Sensores reflexivos como o TCRT5000 exigem calibração e podem sofrer interferência de cor, refletividade e iluminação do ambiente, o que pode afetar a detecção correta de bordas.
 - O driver L298N é simples e comum em protótipos, mas apresenta baixa eficiência e queda de tensão significativa. Para operação com bateria, o TB6612 tende a ser uma opção mais eficiente.
-- O sistema de recarga automática não seria totalmente reproduzido apenas com o receptor TSOP. Seriam necessários circuito de carga, contatos mecânicos, proteção da bateria e controle seguro do processo de acoplamento ao *dock*.
-- A reprodução das funções de limpeza é limitada. Motores de escova e ventilador podem ser acionados pela ESP32, mas a eficiência de sucção, filtragem e coleta de poeira depende fortemente do projeto mecânico e aerodinâmico.
+- Como a proposta é simplificada, ela não inclui recursos mais avançados do produto original, como retorno automático à base, mapeamento do ambiente e controle mais preciso do deslocamento.
 
 ---
 
