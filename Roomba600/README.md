@@ -9,7 +9,7 @@
 |---------------|-----------|
 | Maykon Júnio dos Santos Soares | 211030863 |
 | Millena de Abreu Queiroz | 202046283 |
-| Mateus Cavalcante de Sousa | 222006991 |
+| Vinicius Alves Freitas Livramento | 190039116 |
 
 ---
 
@@ -269,73 +269,73 @@ graph TD
 
 **Resumo:** O artigo propõe um sistema de *dead reckoning* baseado em IMU MEMS montado na roda de robôs com tração diferencial, atingindo deriva de posição inferior a 1,8% da distância total percorrida. O método é relevante para o Roomba 600, que utiliza encoders ópticos nas rodas para odometria. Ambas as abordagens estimam posição por integração de deslocamentos, e a limitação de acúmulo de erro discutida no artigo é exatamente o desafio central da navegação por dead reckoning presente no Roomba.
 
-#### Artigo 3: `<Título>`
+#### Artigo 3: Obstacle Detection in Infrared Navigation for Blind People and Mobile Robots
 
 | Campo | Informação |
 |-------|------------|
-| **Autores** | `<preencher>` |
-| **Revista** | `<preencher>` |
-| **Ano** | `<preencher>` |
-| **Link** | `<preencher>` |
+| **Autores** | I. Papagianopoulos, G. De Mey, A. Kos, B. Wiecek, V. Chatziathasiou |
+| **Revista** | Sensors (MDPI) |
+| **Ano** | 2023 |
+| **Link** | [https://doi.org/10.3390/s23167198](https://doi.org/10.3390/s23167198) |
 
-**Resumo:** `<preencher>`
+**Resumo:** O artigo explora a detecção de obstáculos e cantos através da termografia infravermelha. Relacionando ao Roomba, a aplicação desta tecnologia passiva permite que o robô antecipe obstáculos estruturais (como quinas de paredes) captando a diferença de gradiente térmico do ambiente, reduzindo a dependência de colisões mecânicas frontais (bumpers) e poupando a bateria que seria gasta em manobras de reversão.
 
-#### Artigo 4: `<Título>`
+#### Artigo 4: Influence of Control System Architecture on Mobile Robot Stability and Performance
 
 | Campo | Informação |
 |-------|------------|
-| **Autores** | `<preencher>` |
-| **Revista** | `<preencher>` |
-| **Ano** | `<preencher>` |
-| **Link** | `<preencher>` |
+| **Autores** | Maciej Salwa, Izabela Krzysztofik |
+| **Revista** | Sensors (MDPI) |
+| **Ano** | 2025 |
+| **Link** | [https://www.mdpi.com/1424-8220/25/23/7353/pdf](https://www.mdpi.com/1424-8220/25/23/7353/pdf) |
 
-**Resumo:** `<preencher>`
+**Resumo:** O artigo analisa empiricamente como a escolha e a organização da arquitetura de software em microcontroladores impacta diretamente o erro do controle PID. Para o Roomba, ter um sistema de tempo real livre de "jitter" é vital: garante que a leitura dos sensores perimetrais e a resposta da tração diferencial ocorram sem latência imperceptível, evitando oscilações na trajetória ou batidas fortes que danificariam a carcaça.
 
 ### 4.2 Artigos sobre Aplicação / Uso do Produto
 
-#### Artigo 5: `<Título>`
+#### Artigo 5: Indoor Positioning and Path Planning Platform for iRobot Create 2 Sweeping Robot
 
 | Campo | Informação |
 |-------|------------|
-| **Autores** | `<preencher>` |
-| **Revista** | `<preencher>` |
-| **Ano** | `<preencher>` |
-| **Link** | `<preencher>` |
+| **Autores** | Rung-Shiang Cheng, Wei-Jun Hong, Jhe-Lin Li, Kawuu W. Lin |
+| **Revista** | Advances in Science, Technology and Engineering Systems Journal |
+| **Ano** | 2019 |
+| **Link** | [https://www.astesj.com/publications/ASTESJ_040327.pdf](https://www.astesj.com/publications/ASTESJ_040327.pdf) |
 
-**Resumo:** `<preencher>`
+**Resumo:** O artigo descreve como transformar o hardware de um iRobot Create 2 em uma plataforma avançada conectando-o a um sistema embarcado (Raspberry Pi) e receptores BLE iBeacon. Isso evidencia o valor do Roomba na academia: os pesquisadores não perdem tempo criando mecânicas, concentrando-se puramente na lógica do sistema embarcado para posicionamento interno, evasão e telemetria de sensores, acelerando a fase de prototipagem em aplicações de cidades e lares inteligentes.
 
-#### Artigo 6: `<Título>`
-
-| Campo | Informação |
-|-------|------------|
-| **Autores** | `<preencher>` |
-| **Revista** | `<preencher>` |
-| **Ano** | `<preencher>` |
-| **Link** | `<preencher>` |
-
-**Resumo:** `<preencher>`
-
-#### Artigo 7: `<Título>`
+#### Artigo 6: Lessons learned from robotic vacuum cleaners entering the home ecosystem
 
 | Campo | Informação |
 |-------|------------|
-| **Autores** | `<preencher>` |
-| **Revista** | `<preencher>` |
-| **Ano** | `<preencher>` |
-| **Link** | `<preencher>` |
+| **Autores** | F. Vaussard, J. Fink, V. Bauwens, P. Rétornaz, D. Hamel, P. Dillenbourg, F. Mondada |
+| **Revista** | Robotics and Autonomous Systems |
+| **Ano** | 2014 |
+| **Link** | [https://doi.org/10.1016/j.robot.2013.09.014](https://doi.org/10.1016/j.robot.2013.09.014) |
 
-**Resumo:** `<preencher>`
+**Resumo:** O trabalho estuda holisticamente a introdução de robôs aspiradores nas casas, aliando fatores humanos e tecnológicos (como mapas baseados em visão ou laser). Sob a óptica de sistemas embarcados, o desafio primordial exposto é como os algoritmos de navegação processados internamente competem com o sistema motor pela carga da bateria, demandando um hardware computacional altamente eficiente para que o robô consiga rastrear e completar a limpeza sem esgotar sua autonomia energética precocemente.
 
-#### Artigo 8: `<Título>`
+#### Artigo 7: Living with a Vacuum Cleaning Robot
 
 | Campo | Informação |
 |-------|------------|
-| **Autores** | `<preencher>` |
-| **Revista** | `<preencher>` |
-| **Ano** | `<preencher>` |
-| **Link** | `<preencher>` |
+| **Autores** | Julia Fink, Valerie Bauwens, F. Kaplan, Pierre Dillenbourg |
+| **Revista** | International Journal of Social Robotics |
+| **Ano** | 2013 |
+| **Link** | [https://link.springer.com/article/10.1007/s12369-013-0190-2](https://link.springer.com/article/10.1007/s12369-013-0190-2) |
 
-**Resumo:** `<preencher>`
+**Resumo:** Através de estudos etnográficos de longo prazo, o artigo demonstra como um hardware simples induz interações complexas. Para desenvolvedores de sistemas embarcados, a lição é clara: as luzes, bipes e movimentos da rotina do código C/C++ do microcontrolador geram gatilhos psicológicos que levam ao antropomorfismo; o usuário aceita perdoar falhas lógicas do software de controle ao ponto de limpar o chão previamente para "ajudar" as capacidades perceptuais do robô a funcionarem melhor.
+
+#### Artigo 8: A Low-Cost 3D SLAM System Integration of Autonomous Exploration Based on Fast-ICP Enhanced LiDAR-Inertial Odometry
+
+| Campo | Informação |
+|-------|------------|
+| **Autores** | Conglin Pang, Liqing Zhou, Xianfeng Huang |
+| **Revista** | Remote Sensing (MDPI) |
+| **Ano** | 2024 |
+| **Link** | [https://www.mdpi.com/2072-4292/16/11/1979/pdf](https://www.mdpi.com/2072-4292/16/11/1979/pdf) |
+
+**Resumo:** Detalha a viabilidade técnica de rodar exploração 3D e SLAM baseado em LiDAR de alta precisão em robôs de arquitetura enxuta e barata. O estudo destaca a importância dos sistemas embarcados na otimização paralela e fusão inercial rápida (Fast-ICP e LIO), provando que é possível superar limites restritos da placa de processamento (single-board computers) executando algoritmos preditivos que outrora exigiam mainframes, mantendo processamento e manobra hábeis e velozes para desvio e roteamento topológico no veículo de forma completamente isolada, contínua e ininterrupta.
 
 ---
 
@@ -373,7 +373,7 @@ Os valores de autonomia representam tempos nominais aproximados informados em ma
 
 [7] Niu X, Wu Y, Kuang J. *Wheel-INS: A Wheel-Mounted MEMS IMU-Based Dead Reckoning System*. IEEE Transactions on Vehicular Technology, v. 70, p. 9814-9825, 2021. DOI: 10.1109/TVT.2021.3107632
 
-[8] `<completar com artigos 3-8>`
+[8] Papagianopoulos, I.; De Mey, G.; Kos, A.; Wiecek, B.; Chatziathasiou, V. *Obstacle Detection in Infrared Navigation for Blind People and Mobile Robots*. Sensors, v. 23, n. 16, p. 7198, 2023. Disponível em: https://doi.org/10.3390/s23167198
 
 <a name="ref9"></a>[9] iRobot Corporation. *Roomba 600 Series Owner's Guide / iRobot Roomba 600 specifications*. Disponível em: https://www.manua.ls/irobot/roomba-600/manual
 
@@ -387,6 +387,16 @@ Os valores de autonomia representam tempos nominais aproximados informados em ma
 
 <a name="ref14"></a>[14] Xiaomi. *Mi Robot Vacuum User Manual / specifications*. Disponível em: https://www.manua.ls/xiaomi/mi-robot-vacuum/manual
 
+[15] Salwa, M.; Krzysztofik, I. *Influence of Control System Architecture on Mobile Robot Stability and Performance*. Sensors, v. 25, n. 23, p. 7353, 2025. Disponível em: https://www.mdpi.com/1424-8220/25/23/7353/pdf
+
+[16] Cheng, R. S.; Hong, W. J.; Li, J. L.; Lin, K. W. *Indoor Positioning and Path Planning Platform for iRobot Create 2 Sweeping Robot*. Advances in Science, Technology and Engineering Systems Journal, v. 4, n. 3, p. 198–206, 2019. Disponível em: https://www.astesj.com/publications/ASTESJ_040327.pdf
+
+[17] Vaussard, F.; Fink, J.; Bauwens, V.; Rétornaz, P.; Hamel, D.; Dillenbourg, P.; Mondada, F. *Lessons learned from robotic vacuum cleaners entering the home ecosystem*. Robotics and Autonomous Systems, v. 62, n. 3, p. 376–391, 2014. Disponível em: https://doi.org/10.1016/j.robot.2013.09.014
+
+[18] Fink, J.; Bauwens, V.; Kaplan, F.; Dillenbourg, P. *Living with a Vacuum Cleaning Robot*. International Journal of Social Robotics, v. 5, n. 3, p. 389–408, 2013. Disponível em: https://link.springer.com/article/10.1007/s12369-013-0190-2
+
+[19] Pang, C.; Zhou, L.; Huang, X. *A Low-Cost 3D SLAM System Integration of Autonomous Exploration Based on Fast-ICP Enhanced LiDAR-Inertial Odometry*. Remote Sensing, v. 16, n. 11, p. 1979, 2024. Disponível em: https://www.mdpi.com/2072-4292/16/11/1979/pdf
+
 ---
 
 ## Histórico de Versões
@@ -395,3 +405,4 @@ Os valores de autonomia representam tempos nominais aproximados informados em ma
 |--------|------|-------|-----------|
 | 1.0 | 17/06/2026 | Maykon Soares | Seções 1 e 2 completas, artigos 1 e 2 com dados e links, diagramas Mermaid, tabela de componentes e referências iniciais |
 | 1.1 | 19/06/2026 | Millena Queiroz | Seções 3 e 5 completas, com dados e links, diagramas Mermaid, tabela de componentes e referências |
+| 1.2 | 30/06/2026 | Vinicius Alves | Artigos 3 a 8 da seção 4 preenchidos com dados e resumos relacionados ao Roomba e referências bibliográficas adicionadas |
