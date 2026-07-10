@@ -2,17 +2,12 @@
 #include <WiFi.h>
 #include <ArduinoOTA.h>
 
-// Sensores
-const uint8_t IR_PIN = 4;     // obstáculo, ativo em nível baixo
-const uint8_t TILT_PIN = 33;  // inclinação/vibração, ativo em nível baixo
+const uint8_t IR_PIN = 4;
+const uint8_t TILT_PIN = 33;
 
-// LED 1: indicador de obstáculo (branco)
 const uint8_t LED1_R = 13, LED1_G = 14, LED1_B = 16;
-// LED 2: indicador de inclinação (magenta)
 const uint8_t LED2_R = 17, LED2_G = 18, LED2_B = 19;
-// LED 3: motor direito (gradiente verde -> amarelo -> vermelho por velocidade)
 const uint8_t LED3_R = 21, LED3_G = 22, LED3_B = 23;
-// LED 4: motor esquerdo
 const uint8_t LED4_R = 25, LED4_G = 26, LED4_B = 27;
 
 const char *AP_SSID = "ESP32-Robo";
@@ -20,13 +15,13 @@ const char *AP_PASSWORD = "robo12345";
 
 const int PWM_FREQ = 5000;
 const int PWM_RES_BITS = 8;
-const float BRIGHTNESS_CAP = 1.0f; // TESTE: brilho máximo temporário para diagnóstico
+const float BRIGHTNESS_CAP = 1.0f;
 
-const float BASE_SPEED = 0.35f;  // cruzeiro normal
-const float TURN_FAST = 0.95f;   // roda externa da curva ao evitar obstáculo
-const float TURN_SLOW = 0.08f;   // roda interna da curva
-const float CLIMB_SPEED = 0.95f; // os dois motores force total ao subir
-const float EASE = 0.04f;        // taxa de suavização por ciclo (menor = mais suave)
+const float BASE_SPEED = 0.35f;
+const float TURN_FAST = 0.95f;
+const float TURN_SLOW = 0.08f;
+const float CLIMB_SPEED = 0.95f;
+const float EASE = 0.04f;
 
 enum {
   CH_L1_R, CH_L1_G, CH_L1_B,
@@ -50,7 +45,6 @@ void writeRgb(int chR, int chG, int chB, float r, float g, float b) {
   ledcWrite(chB, (int)(b * BRIGHTNESS_CAP * 255));
 }
 
-// velocidade 0..1 -> verde (parado/devagar) a vermelho (acelerado)
 void speedToColor(float speed, float &r, float &g, float &b) {
   speed = constrain(speed, 0.0f, 1.0f);
   r = constrain(speed * 2.0f, 0.0f, 1.0f);
@@ -113,11 +107,9 @@ void loop() {
 
   float rightTarget, leftTarget;
   if (obstacle) {
-    // meia volta: acelera a roda externa, freia a interna
     rightTarget = TURN_FAST;
     leftTarget = TURN_SLOW;
   } else if (tilt) {
-    // subida: os dois motores ganham forca junto
     rightTarget = CLIMB_SPEED;
     leftTarget = CLIMB_SPEED;
   } else {
