@@ -1,0 +1,32 @@
+menu "Roomba600 Configuration"
+
+    config THINGSBOARD_MQTT_URI
+        string "URI do broker MQTT do Thingsboard"
+        default "mqtt://tb.fse.lappis.rocks:1883"
+        help
+            Endereco do broker MQTT do Thingsboard (formato mqtt://host:porta).
+
+    config THINGSBOARD_ACCESS_TOKEN
+        string "Access Token do device no Thingsboard"
+        default ""
+        help
+            Token de acesso gerado em "Manage credentials" do device criado
+            no Thingsboard. Usado como username na conexao MQTT. Veja o
+            README para o passo a passo de como criar o device e obter o
+            token.
+
+    config WIFI_PROVISIONING_AP_SSID
+        string "SSID do ponto de acesso de configuracao WiFi"
+        default "Roomba600-Setup"
+        help
+            Nome da rede WiFi criada pela ESP32 quando ela ainda nao tem
+            credenciais salvas, usada para acessar o formulario de
+            configuracao em http://192.168.4.1
+
+    config WIFI_PROVISIONING_AP_PASSWORD
+        string "Senha do ponto de acesso de configuracao WiFi"
+        default "roomba1234"
+        help
+            Minimo de 8 caracteres (requisito do WPA2).
+
+endmenu

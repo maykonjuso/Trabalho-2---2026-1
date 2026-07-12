@@ -1,0 +1,24 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "app_state.c"
+        "sensors_task.c"
+        "actuators_task.c"
+        "wifi_provisioning.c"
+        "network_task.c"
+        "robot_sim.c"
+        "scheduler.c"
+        "web_ui.c"
+    INCLUDE_DIRS "."
+    REQUIRES
+        nvs_flash
+        esp_wifi
+        esp_netif
+        esp_event
+        esp_http_server
+        mqtt
+        json
+        driver
+        ssd1306
+        lwip
+)
