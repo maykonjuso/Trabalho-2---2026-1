@@ -24,6 +24,7 @@ typedef struct {
 typedef struct {
     bool running;
     float battery_pct;
+    int direction;
     char grid[ROBOT_SIM_GRID_SIZE * ROBOT_SIM_GRID_SIZE + 1];
     int history_count;
     robot_sim_history_entry_t history[ROBOT_SIM_HISTORY_JSON_COUNT];

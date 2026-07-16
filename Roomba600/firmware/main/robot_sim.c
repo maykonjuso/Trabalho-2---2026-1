@@ -12,7 +12,9 @@
 
 static const char *TAG = "robot_sim";
 
-#define TICK_PERIOD_MS 1500
+#define TICK_PERIOD_MS 1000
+#define LOOP_PERIOD_MS 50
+#define TICKS_PER_STEP (TICK_PERIOD_MS / LOOP_PERIOD_MS)
 #define BATTERY_DRAIN_PER_TICK 0.5f
 #define BATTERY_DRAIN_PER_TICK_TILT 1.0f
 #define BATTERY_CHARGE_PER_TICK 1.0f
@@ -33,9 +35,6 @@ static direction_t s_dir = DIR_UP;
 static robot_sim_history_entry_t s_history[HISTORY_CAPACITY];
 static int s_history_write = 0;
 static int s_history_count = 0;
-
-static bool s_last_obstacle = false;
-static bool s_last_tilt = false;
 
 static void history_push_locked(robot_sim_event_type_t type) {
     int64_t now = (int64_t)time(NULL);
@@ -100,59 +99,12 @@ static void step_delta(direction_t dir, int *drow, int *dcol) {
     }
 }
 
-static void simulate_tick_locked(bool obstacle, bool tilt) {
-    if (!s_running) {
-        s_battery_pct += BATTERY_CHARGE_PER_TICK;
-        if (s_battery_pct > 100.0f) {
-            s_battery_pct = 100.0f;
-        }
-        return;
-    }
-
-    if (obstacle) {
-        if (!s_last_obstacle) {
-            history_push_locked(ROBOT_SIM_EVENT_OBSTACLE);
-        }
-        s_dir = (direction_t)((s_dir + 1) % 4);
-    } else {
-        if (tilt && !s_last_tilt) {
-            history_push_locked(ROBOT_SIM_EVENT_TILT);
-        }
-        int drow, dcol;
-        direction_t dir = s_dir;
-        int next_row = s_pos_row, next_col = s_pos_col;
-        for (int attempt = 0; attempt < 4; attempt++) {
-            step_delta(dir, &drow, &dcol);
-            next_row = s_pos_row + drow;
-            next_col = s_pos_col + dcol;
-            if (in_bounds(next_row, next_col)) {
-                break;
-            }
-            dir = (direction_t)((dir + 1) % 4);
-        }
-        s_dir = dir;
-        if (in_bounds(next_row, next_col)) {
-            s_pos_row = next_row;
-            s_pos_col = next_col;
-        }
-    }
-
-    s_visited[s_pos_row][s_pos_col] = 1;
-
-    s_battery_pct -= tilt ? BATTERY_DRAIN_PER_TICK_TILT : BATTERY_DRAIN_PER_TICK;
-    if (s_battery_pct <= 0.0f) {
-        s_battery_pct = 0.0f;
-        s_running = false;
-        history_push_locked(ROBOT_SIM_EVENT_BATTERY_LOW);
-        ESP_LOGW(TAG, "Bateria simulada acabou -- parando.");
-    }
-}
-
 void robot_sim_get_snapshot(robot_sim_snapshot_t *out) {
     xSemaphoreTake(s_mutex, portMAX_DELAY);
 
     out->running = s_running;
     out->battery_pct = s_battery_pct;
+    out->direction = (int)s_dir;
 
     int idx = 0;
     for (int row = 0; row < ROBOT_SIM_GRID_SIZE; row++) {
@@ -178,20 +130,100 @@ void robot_sim_get_snapshot(robot_sim_snapshot_t *out) {
 
 static void robot_sim_task(void *arg) {
     (void)arg;
+    int ticks_since_last_move = 0;
+    bool last_obs_left = false;
+    bool last_obs_right = false;
+    bool last_tilt = false;
 
     for (;;) {
         robot_state_t state = app_state_get();
-
         xSemaphoreTake(s_mutex, portMAX_DELAY);
-        simulate_tick_locked(state.obstacle_maneuver, state.tilt_maneuver);
+
+        if (!s_running) {
+            ticks_since_last_move++;
+            if (ticks_since_last_move >= TICKS_PER_STEP) {
+                ticks_since_last_move = 0;
+                s_battery_pct += BATTERY_CHARGE_PER_TICK;
+                if (s_battery_pct > 100.0f) {
+                    s_battery_pct = 100.0f;
+                }
+            }
+            xSemaphoreGive(s_mutex);
+            vTaskDelay(pdMS_TO_TICKS(LOOP_PERIOD_MS));
+            continue;
+        }
+
+        // 1. Detectar transição de obstáculos (borda de subida / nova detecção)
+        bool new_left = state.obstacle_left && !last_obs_left;
+        bool new_right = state.obstacle_right && !last_obs_right;
+        bool has_any_obstacle = state.obstacle_left || state.obstacle_right;
+
+        if (new_left || new_right) {
+            history_push_locked(ROBOT_SIM_EVENT_OBSTACLE);
+            if (new_left) {
+                s_dir = (direction_t)((s_dir + 1) % 4); // Vira à direita
+            } else {
+                s_dir = (direction_t)((s_dir + 3) % 4); // Vira à esquerda
+            }
+            ticks_since_last_move = 0; // Reseta progresso de movimento
+        }
+
+        // 2. Detectar transição do Tilt
+        if (state.tilt && !last_tilt) {
+            history_push_locked(ROBOT_SIM_EVENT_TILT);
+            ticks_since_last_move = 0;
+        }
+
+        // 3. Movimento para frente
+        ticks_since_last_move++;
+        if (ticks_since_last_move >= TICKS_PER_STEP) {
+            ticks_since_last_move = 0;
+
+            if (!has_any_obstacle) {
+                int drow, dcol;
+                direction_t dir = s_dir;
+                int next_row = s_pos_row, next_col = s_pos_col;
+                for (int attempt = 0; attempt < 4; attempt++) {
+                    step_delta(dir, &drow, &dcol);
+                    next_row = s_pos_row + drow;
+                    next_col = s_pos_col + dcol;
+                    if (in_bounds(next_row, next_col)) {
+                        break;
+                    }
+                    dir = (direction_t)((dir + 1) % 4);
+                }
+                s_dir = dir;
+                if (in_bounds(next_row, next_col)) {
+                    s_pos_row = next_row;
+                    s_pos_col = next_col;
+                }
+                s_visited[s_pos_row][s_pos_col] = 1;
+            }
+
+            s_battery_pct -= state.tilt ? BATTERY_DRAIN_PER_TICK_TILT : BATTERY_DRAIN_PER_TICK;
+            if (s_battery_pct <= 0.0f) {
+                s_battery_pct = 0.0f;
+                s_running = false;
+                history_push_locked(ROBOT_SIM_EVENT_BATTERY_LOW);
+                ESP_LOGW(TAG, "Bateria simulada acabou -- parando.");
+            }
+        }
+
+        last_obs_left = state.obstacle_left;
+        last_obs_right = state.obstacle_right;
+        last_tilt = state.tilt;
+
         xSemaphoreGive(s_mutex);
 
-        s_last_obstacle = state.obstacle_maneuver;
-        s_last_tilt = state.tilt_maneuver;
+        // O scheduler_tick roda a cada passo de 1 segundo (TICKS_PER_STEP loops)
+        static int sched_cnt = 0;
+        sched_cnt++;
+        if (sched_cnt >= TICKS_PER_STEP) {
+            sched_cnt = 0;
+            scheduler_tick();
+        }
 
-        scheduler_tick();
-
-        vTaskDelay(pdMS_TO_TICKS(TICK_PERIOD_MS));
+        vTaskDelay(pdMS_TO_TICKS(LOOP_PERIOD_MS));
     }
 }
 

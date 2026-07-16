@@ -42,7 +42,8 @@ typedef enum {
 
 typedef enum {
     ARROW_STRAIGHT,
-    ARROW_TURN,
+    ARROW_TURN_LEFT,
+    ARROW_TURN_RIGHT,
     ARROW_CLIMB,
     ARROW_UNKNOWN,
 } arrow_state_t;
@@ -82,10 +83,6 @@ static void write_rgb(led_channel_t ch_r, led_channel_t ch_g, led_channel_t ch_b
     ledc_update_duty(LEDC_LOW_SPEED_MODE, ch_b);
 }
 
-static float smooth_to(float current, float target, float rate) {
-    return current + (target - current) * rate;
-}
-
 static bool s_oled_present = false;
 
 static void draw_arrow(SSD1306_t *dev, arrow_state_t state) {
@@ -102,10 +99,16 @@ static void draw_arrow(SSD1306_t *dev, arrow_state_t state) {
             _ssd1306_line(dev, 64, 16, 82, 34, false);
             break;
 
-        case ARROW_TURN:
+        case ARROW_TURN_RIGHT:
             _ssd1306_line(dev, 20, 32, 86, 32, false);
             _ssd1306_line(dev, 86, 32, 68, 16, false);
             _ssd1306_line(dev, 86, 32, 68, 48, false);
+            break;
+
+        case ARROW_TURN_LEFT:
+            _ssd1306_line(dev, 86, 32, 20, 32, false);
+            _ssd1306_line(dev, 20, 32, 38, 16, false);
+            _ssd1306_line(dev, 20, 32, 38, 48, false);
             break;
 
         case ARROW_CLIMB:
@@ -175,7 +178,8 @@ static void actuators_task(void *arg) {
 
     arrow_state_t last_arrow = ARROW_UNKNOWN;
     robot_state_t latest_state = {0};
-    float obstacle_level = 0.0f;
+    float obs_left_level = 0.0f;
+    float obs_right_level = 0.0f;
     float tilt_level = 0.0f;
 
     draw_arrow(&dev, ARROW_STRAIGHT);
@@ -195,19 +199,35 @@ static void actuators_task(void *arg) {
             }
         }
 
-        arrow_state_t arrow = latest_state.obstacle_maneuver
-                                   ? ARROW_TURN
-                                   : (latest_state.tilt_maneuver ? ARROW_CLIMB : ARROW_STRAIGHT);
+        arrow_state_t arrow;
+        if (latest_state.obstacle_left_maneuver) {
+            arrow = ARROW_TURN_RIGHT;
+        } else if (latest_state.obstacle_right_maneuver) {
+            arrow = ARROW_TURN_LEFT;
+        } else if (latest_state.tilt_maneuver) {
+            arrow = ARROW_CLIMB;
+        } else {
+            arrow = ARROW_STRAIGHT;
+        }
         if (arrow != last_arrow) {
             draw_arrow(&dev, arrow);
             last_arrow = arrow;
         }
 
-        obstacle_level = smooth_to(obstacle_level, latest_state.obstacle_maneuver ? 1.0f : 0.0f, EASE);
-        tilt_level = smooth_to(tilt_level, latest_state.tilt_maneuver ? 1.0f : 0.0f, EASE);
+        obs_left_level = latest_state.obstacle_left ? 1.0f : 0.0f;
+        obs_right_level = latest_state.obstacle_right ? 1.0f : 0.0f;
+        tilt_level = latest_state.tilt ? 1.0f : 0.0f;
 
-        write_rgb(CH_L1_R, CH_L1_G, CH_L1_B, obstacle_level, obstacle_level, obstacle_level);
-        write_rgb(CH_L2_R, CH_L2_G, CH_L2_B, tilt_level, tilt_level * 0.6f, 0.0f);
+        float r1 = obs_left_level + tilt_level;
+        float g1 = tilt_level * 0.6f;
+        if (r1 > 1.0f) r1 = 1.0f;
+
+        float r2 = obs_right_level + tilt_level;
+        float g2 = tilt_level * 0.6f;
+        if (r2 > 1.0f) r2 = 1.0f;
+
+        write_rgb(CH_L1_R, CH_L1_G, CH_L1_B, r1, g1, 0.0f);
+        write_rgb(CH_L2_R, CH_L2_G, CH_L2_B, r2, g2, 0.0f);
     }
 }
 

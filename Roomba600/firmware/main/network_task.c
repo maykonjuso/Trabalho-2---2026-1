@@ -87,7 +87,9 @@ static void telemetry_task(void *arg) {
         robot_state_t state = app_state_get();
 
         cJSON *root = cJSON_CreateObject();
-        cJSON_AddBoolToObject(root, "obstacle", state.obstacle);
+        cJSON_AddBoolToObject(root, "obstacle_left", state.obstacle_left);
+        cJSON_AddBoolToObject(root, "obstacle_right", state.obstacle_right);
+        cJSON_AddBoolToObject(root, "obstacle", state.obstacle_left || state.obstacle_right);
         cJSON_AddBoolToObject(root, "tilt", state.tilt);
         char *payload = cJSON_PrintUnformatted(root);
 

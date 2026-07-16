@@ -5,9 +5,11 @@
 #include "freertos/queue.h"
 
 typedef struct {
-    bool obstacle;
+    bool obstacle_left;
+    bool obstacle_right;
     bool tilt;
-    bool obstacle_maneuver;
+    bool obstacle_left_maneuver;
+    bool obstacle_right_maneuver;
     bool tilt_maneuver;
 } robot_state_t;
 
